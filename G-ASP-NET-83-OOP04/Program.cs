@@ -271,7 +271,64 @@ namespace SmartDeliverySystem
     }
     #endregion
 
-   
+    #region Delivery Center Class
+    public class DeliveryCenter
+    {
+        public string CenterName { get; set; }
+        private Shipment[] shipments = new Shipment[20];
+        private int count = 0;
+
+        public DeliveryCenter(string centerName)
+        {
+            CenterName = centerName;
+        }
+
+        public bool AddShipment(Shipment shipment)
+        {
+            if (count >= 20) return false;
+            shipments[count++] = shipment;
+            return true;
+        }
+
+        public void PrintAllShipments()
+        {
+            Console.WriteLine("==================================================");
+            Console.WriteLine("Delivery Center");
+            Console.WriteLine("==================================================");
+            Console.WriteLine();
+
+            for (int i = 0; i < count; i++)
+            {
+                shipments[i].PrintShipment();
+            }
+        }
+
+        public void PrintTrackingStatuses()
+        {
+            Console.WriteLine("==================================================");
+            Console.WriteLine("Tracking Status");
+            Console.WriteLine();
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine(shipments[i].GetTrackingStatus());
+            }
+            Console.WriteLine("==================================================");
+        }
+
+        public void PrintInsuranceValues()
+        {
+            Console.WriteLine("==================================================");
+            Console.WriteLine("Insurance");
+            Console.WriteLine();
+            for (int i = 0; i < count; i++)
+            {
+                DeliveryReport.PrintInsurance(shipments[i]);
+            }
+            Console.WriteLine("==================================================");
+        }
+    }
+    #endregion
+
 
 }
 
