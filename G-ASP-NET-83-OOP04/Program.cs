@@ -135,6 +135,123 @@ namespace SmartDeliverySystem
     }
     #endregion
 
-   
+    #region Derived Shipment Types
+    public class StandardShipment : Shipment
+    {
+        public override decimal EstimatedCost => DeliveryFee + (Weight * 5);
+
+        public StandardShipment(string trackingCode, string description, decimal weight, decimal deliveryFee, DeliveryAddress destination)
+            : base(trackingCode, description, weight, deliveryFee, destination)
+        {
+        }
+
+        public override void PrintShipment()
+        {
+            Console.WriteLine("Standard Shipment");
+            Console.WriteLine();
+            Console.WriteLine($"Tracking Code : {TrackingCode}");
+            Console.WriteLine($"Description   : {Description}");
+            Console.WriteLine($"Estimated Cost: {EstimatedCost} EGP");
+            Console.WriteLine();
+            Console.WriteLine("--------------------------------------------------");
+        }
+
+        public override string GetTrackingStatus() => $"Shipment {TrackingCode} is Ready.";
+
+        public override decimal CalculateInsurance() => EstimatedCost * 0.05m;
+    }
+
+    public class ExpressShipment : Shipment
+    {
+        private decimal extraFee;
+
+        public decimal ExtraFee
+        {
+            get => extraFee;
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentException("Extra fee must be greater than or equal to 0.");
+                extraFee = value;
+            }
+        }
+
+        public override decimal EstimatedCost => DeliveryFee + (Weight * 5) + ExtraFee;
+
+        public ExpressShipment(string trackingCode, string description, decimal weight, decimal deliveryFee, DeliveryAddress destination, decimal extraFee)
+            : base(trackingCode, description, weight, deliveryFee, destination)
+        {
+            ExtraFee = extraFee;
+        }
+
+        public override void PrintShipment()
+        {
+            Console.WriteLine("Express Shipment");
+            Console.WriteLine();
+            Console.WriteLine($"Tracking Code : {TrackingCode}");
+            Console.WriteLine($"Extra Fee     : {ExtraFee} EGP");
+            Console.WriteLine($"Estimated Cost: {EstimatedCost} EGP");
+            Console.WriteLine();
+            Console.WriteLine("--------------------------------------------------");
+        }
+
+        public override string GetTrackingStatus() => $"Shipment {TrackingCode} is Out for Delivery.";
+
+        public override decimal CalculateInsurance() => EstimatedCost * 0.08m;
+    }
+
+    public class InternationalShipment : Shipment
+    {
+        private string destinationCountry;
+        private decimal customsFee;
+
+        public string DestinationCountry
+        {
+            get => destinationCountry;
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                    throw new ArgumentException("Destination country cannot be null, empty, or whitespace.");
+                destinationCountry = value;
+            }
+        }
+
+        public decimal CustomsFee
+        {
+            get => customsFee;
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentException("Customs fee must be greater than or equal to 0.");
+                customsFee = value;
+            }
+        }
+
+        public override decimal EstimatedCost => DeliveryFee + (Weight * 5) + CustomsFee;
+
+        public InternationalShipment(string trackingCode, string description, decimal weight, decimal deliveryFee, DeliveryAddress destination, string destinationCountry, decimal customsFee)
+            : base(trackingCode, description, weight, deliveryFee, destination)
+        {
+            DestinationCountry = destinationCountry;
+            CustomsFee = customsFee;
+        }
+
+        public override void PrintShipment()
+        {
+            Console.WriteLine("International Shipment");
+            Console.WriteLine();
+            Console.WriteLine($"Tracking Code      : {TrackingCode}");
+            Console.WriteLine($"Destination Country: {DestinationCountry}");
+            Console.WriteLine($"Estimated Cost     : {EstimatedCost} EGP");
+        }
+
+        public override string GetTrackingStatus() => $"Shipment {TrackingCode} has been Delivered.";
+
+        public override decimal CalculateInsurance() => EstimatedCost * 0.12m;
+    }
+    #endregion
+
+    
+
 }
 
