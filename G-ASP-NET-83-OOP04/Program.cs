@@ -330,5 +330,33 @@ namespace SmartDeliverySystem
     #endregion
 
 
+    #region Program 
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            DeliveryAddress addr = new DeliveryAddress("123 Street", "Cairo", "12345");
+
+            StandardShipment std = new StandardShipment("SH001", "Laptop", 3m, 80m, addr);
+            ExpressShipment exp = new ExpressShipment("SH002", "Mobile Phone", 2m, 60m, addr, 30m);
+            InternationalShipment intl = new InternationalShipment("SH003", "Television", 8m, 120m, addr, "Germany", 100m);
+
+            DeliveryCenter center = new DeliveryCenter("Main Delivery Center");
+            center.AddShipment(std);
+            center.AddShipment(exp);
+            center.AddShipment(intl);
+
+            center.PrintAllShipments();
+            center.PrintTrackingStatuses();
+            center.PrintInsuranceValues();
+
+            Console.WriteLine();
+            Console.WriteLine("Interface Polymorphism Demonstrated Successfully.");
+
+            ITrackable[] trackables = { std, exp, intl };
+            IInsurable[] insurables = { std, exp, intl };
+        }
+    }
+    #endregion
 }
 
