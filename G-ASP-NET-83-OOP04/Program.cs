@@ -1,5 +1,6 @@
 #region Theoretical Questions
 /*
+ * 
 Q1: Abstraction
 a) What is Abstraction in Object-Oriented Programming?
 Hiding complex internal details and only showing the essential features (like driving a car by using the steering wheel without needing to understand the engine).
