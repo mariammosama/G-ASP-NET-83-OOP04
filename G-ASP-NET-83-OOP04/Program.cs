@@ -251,7 +251,27 @@ namespace SmartDeliverySystem
     }
     #endregion
 
-    
+    #region Delivery Report Class
+    public static class DeliveryReport
+    {
+        public static void PrintShipment(ITrackable shipment)
+        {
+            Console.WriteLine(shipment.GetTrackingStatus());
+        }
+
+        public static void PrintInsurance(IInsurable shipment)
+        {
+            if (shipment is StandardShipment)
+                Console.WriteLine($"Standard Shipment Insurance : {shipment.CalculateInsurance():0.00} EGP");
+            else if (shipment is ExpressShipment)
+                Console.WriteLine($"Express Shipment Insurance : {shipment.CalculateInsurance():0.00} EGP");
+            else if (shipment is InternationalShipment)
+                Console.WriteLine($"International Shipment Insurance : {shipment.CalculateInsurance():0.00} EGP");
+        }
+    }
+    #endregion
+
+   
 
 }
 
