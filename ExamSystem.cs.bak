@@ -1,0 +1,348 @@
+using System;
+using System.Diagnostics;
+
+namespace ExamSystem
+{
+   
+    public class Answer : ICloneable, IComparable<Answer>
+    {
+        public int AnswerId { get; set; }
+        public string AnswerText { get; set; }
+
+        public Answer(int answerId, string answerText)
+        {
+            AnswerId = answerId;
+            AnswerText = answerText;
+        }
+
+        public object Clone()
+        {
+            return new Answer(this.AnswerId, this.AnswerText);
+        }
+
+        public int CompareTo(Answer other)
+        {
+            if (other == null) return 1;
+            return this.AnswerId.CompareTo(other.AnswerId);
+        }
+
+        public override string ToString()
+        {
+            return AnswerText;
+        }
+    }
+
+    public abstract class Question : ICloneable, IComparable<Question>
+    {
+        public string Header { get; set; }
+        public string Body { get; set; }
+        public int Mark { get; set; }
+        public Answer[] AnswerList { get; set; }
+        public Answer RightAnswer { get; set; }
+
+        protected Question(string header, string body, int mark, Answer[] answerList, Answer rightAnswer)
+        {
+            Header = header;
+            Body = body;
+            Mark = mark;
+            AnswerList = answerList;
+            RightAnswer = rightAnswer;
+        }
+
+        public abstract void DisplayQuestion();
+
+        public object Clone()
+        {
+            return this.MemberwiseClone();
+        }
+
+        public int CompareTo(Question other)
+        {
+            if (other == null) return 1;
+            return this.Mark.CompareTo(other.Mark);
+        }
+
+        public override string ToString()
+        {
+            return Body;
+        }
+    }
+
+    public class TrueFalseQuestion : Question
+    {
+        public TrueFalseQuestion(string header, string body, int mark, Answer[] answerList, Answer rightAnswer)
+            : base(header, body, mark, answerList, rightAnswer)
+        {
+        }
+
+        public override void DisplayQuestion()
+        {
+            Console.WriteLine($"{Header} {Body}");
+            Console.WriteLine($"Mark {Mark}");
+            foreach (var answer in AnswerList)
+            {
+                Console.WriteLine($"{answer.AnswerId}- {answer.AnswerText}");
+            }
+        }
+    }
+
+    public class McqQuestion : Question
+    {
+        public McqQuestion(string header, string body, int mark, Answer[] answerList, Answer rightAnswer)
+            : base(header, body, mark, answerList, rightAnswer)
+        {
+        }
+
+        public override void DisplayQuestion()
+        {
+            Console.WriteLine($"{Header} {Body}");
+            Console.WriteLine($"MCQ Question:    Mark {Mark}");
+            foreach (var answer in AnswerList)
+            {
+                Console.WriteLine($"{answer.AnswerId}- {answer.AnswerText}");
+            }
+        }
+    }
+
+
+    public abstract class Exam : ICloneable, IComparable<Exam>
+    {
+        public int Time { get; set; }
+        public int NumberOfQuestions { get; set; }
+        public Question[] Questions { get; set; }
+
+        protected Exam(int time, int numberOfQuestions)
+        {
+            Time = time;
+            NumberOfQuestions = numberOfQuestions;
+        }
+
+        public abstract void ShowExam();
+
+        public object Clone()
+        {
+            return this.MemberwiseClone();
+        }
+
+        public int CompareTo(Exam other)
+        {
+            if (other == null) return 1;
+            return this.Time.CompareTo(other.Time);
+        }
+    }
+
+
+    public class PracticalExam : Exam
+    {
+        public PracticalExam(int time, int numberOfQuestions, Question[] questions)
+            : base(time, numberOfQuestions)
+        {
+            Questions = questions;
+        }
+
+        public override void ShowExam()
+        {
+            Console.Clear();
+            Console.WriteLine("Practical Exam");
+            int[] userAnswers = new int[NumberOfQuestions];
+            Stopwatch sw = Stopwatch.StartNew();
+
+            for (int i = 0; i < Questions.Length; i++)
+            {
+                Console.Write($"Question {i + 1}: ");
+                Questions[i].DisplayQuestion();
+                Console.WriteLine("Enter your answer ID:");
+                int.TryParse(Console.ReadLine(), out userAnswers[i]);
+            }
+
+            sw.Stop();
+
+            Console.Clear();
+            Console.WriteLine("Practical Exam Results:");
+            int totalGrade = 0;
+            int earnedGrade = 0;
+
+            for (int i = 0; i < Questions.Length; i++)
+            {
+                totalGrade += Questions[i].Mark;
+                bool isCorrect = userAnswers[i] == Questions[i].RightAnswer.AnswerId;
+                if (isCorrect) earnedGrade += Questions[i].Mark;
+
+                string userAnswerText = (userAnswers[i] >= 1 && userAnswers[i] <= Questions[i].AnswerList.Length)
+                    ? Questions[i].AnswerList[userAnswers[i] - 1].AnswerText
+                    : "Invalid";
+
+                Console.WriteLine($"Question {i + 1}: {Questions[i].Body}");
+                Console.WriteLine($"Your Answer => {userAnswerText}");
+                Console.WriteLine($"Correct Answer => {Questions[i].RightAnswer}\n");
+            }
+
+            Console.WriteLine($"Your Grade is {earnedGrade} from {totalGrade}");
+            Console.WriteLine($"Time = {sw.Elapsed}");
+            Console.WriteLine("Thank you");
+        }
+    }
+    public class FinalExam : Exam
+    {
+        public FinalExam(int time, int numberOfQuestions, Question[] questions)
+            : base(time, numberOfQuestions)
+        {
+            Questions = questions;
+        }
+
+        public override void ShowExam()
+        {
+            Console.Clear();
+            int[] userAnswers = new int[NumberOfQuestions];
+            Stopwatch sw = Stopwatch.StartNew();
+
+            for (int i = 0; i < Questions.Length; i++)
+            {
+                Console.Write($"Question {i + 1}: ");
+                Questions[i].DisplayQuestion();
+                Console.WriteLine("Enter your answer ID:");
+                int.TryParse(Console.ReadLine(), out userAnswers[i]);
+                Console.WriteLine();
+            }
+
+            sw.Stop();
+
+            Console.Clear();
+            Console.WriteLine("Final Exam Results:");
+            int totalGrade = 0;
+            int earnedGrade = 0;
+
+            for (int i = 0; i < Questions.Length; i++)
+            {
+                totalGrade += Questions[i].Mark;
+                bool isCorrect = userAnswers[i] == Questions[i].RightAnswer.AnswerId;
+                if (isCorrect) earnedGrade += Questions[i].Mark;
+
+                string userAnswerText = (userAnswers[i] >= 1 && userAnswers[i] <= Questions[i].AnswerList.Length)
+                    ? Questions[i].AnswerList[userAnswers[i] - 1].AnswerText
+                    : "Invalid";
+
+                Console.WriteLine($"Question {i + 1}: {Questions[i].Body}");
+                Console.WriteLine($"Your Answer => {userAnswerText}");
+                Console.WriteLine($"Correct Answer => {Questions[i].RightAnswer}\n");
+            }
+
+            Console.WriteLine($"Your Grade is {earnedGrade} from {totalGrade}");
+            Console.WriteLine($"Time = {sw.Elapsed}");
+            Console.WriteLine("Thank you");
+        }
+    }
+
+
+    public class Subject : ICloneable, IComparable<Subject>
+    {
+        public int SubjectId { get; set; }
+        public string SubjectName { get; set; }
+        public Exam SubjectExam { get; set; }
+
+        public Subject(int subjectId, string subjectName)
+        {
+            SubjectId = subjectId;
+            SubjectName = subjectName;
+        }
+
+        public void CreateExam()
+        {
+            Console.Write("Enter the type of exam (1 for Practical, 2 for Final):\n");
+            int examType = int.TryParse(Console.ReadLine(), out int type) ? type : 1;
+
+            Console.Write("Please enter the time for the exam (30 to 180 minutes):\n");
+            int time = int.TryParse(Console.ReadLine(), out int t) ? t : 60;
+
+            Console.Write("Please enter the number of questions:\n");
+            int numQuestions = int.TryParse(Console.ReadLine(), out int n) ? n : 1;
+
+            Question[] questions = new Question[numQuestions];
+
+            for (int i = 0; i < numQuestions; i++)
+            {
+                Console.WriteLine($"Enter details for question {i + 1}:");
+
+                int qType = 1;
+                if (examType == 2)
+                {
+                    Console.Write("Choose question type: 1 for MCQ, 2 for True/False:\n");
+                    qType = int.TryParse(Console.ReadLine(), out int qt) ? qt : 1;
+                }
+                else
+                {
+                    qType = 1; 
+                }
+
+                Console.WriteLine("Please enter the question body:");
+                string body = Console.ReadLine();
+
+                Console.WriteLine("Please enter the question mark:");
+                int mark = int.TryParse(Console.ReadLine(), out int m) ? m : 10;
+
+                if (qType == 2) 
+                {
+                    Answer[] tfAnswers = new Answer[]
+                    {
+                        new Answer(1, "True"),
+                        new Answer(2, "False")
+                    };
+                    Console.WriteLine("Please enter the ID of the correct answer (1 for True, 2 for False):");
+                    int rightId = int.TryParse(Console.ReadLine(), out int rId) ? rId : 1;
+                    questions[i] = new TrueFalseQuestion("", body, mark, tfAnswers, tfAnswers[rightId - 1]);
+                }
+                else 
+                {
+                    Console.WriteLine("Choices of Question:");
+                    Answer[] mcqAnswers = new Answer[4];
+                    for (int c = 0; c < 4; c++)
+                    {
+                        Console.WriteLine($"Please enter choice number {c + 1}:");
+                        string choiceText = Console.ReadLine();
+                        mcqAnswers[c] = new Answer(c + 1, choiceText);
+                    }
+                    Console.WriteLine("Please enter the ID of the correct answer (1 to 4):");
+                    int rightId = int.TryParse(Console.ReadLine(), out int rId) ? rId : 1;
+                    questions[i] = new McqQuestion("", body, mark, mcqAnswers, mcqAnswers[rightId - 1]);
+                }
+            }
+
+            if (examType == 2)
+            {
+                SubjectExam = new FinalExam(time, numQuestions, questions);
+            }
+            else
+            {
+                SubjectExam = new PracticalExam(time, numQuestions, questions);
+            }
+        }
+
+        public object Clone() => this.MemberwiseClone();
+        public int CompareTo(Subject other) => other == null ? 1 : this.SubjectId.CompareTo(other.SubjectId);
+        public override string ToString() => $"Subject ID: {SubjectId}, Subject Name: {SubjectName}";
+    }
+
+   
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Subject sub = new Subject(10, "Programming");
+            sub.CreateExam();
+
+            Console.Clear();
+            Console.WriteLine("Do You Want To Start Exam (Y | N)");
+            string startChoice = Console.ReadLine();
+
+            if (startChoice?.Trim().ToUpper() == "Y")
+            {
+                if (sub.SubjectExam != null)
+                {
+                    sub.SubjectExam.ShowExam();
+                }
+            }
+
+            Console.ReadKey();
+        }
+    }
+}
